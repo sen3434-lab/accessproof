@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — AccessProof</title>
+<meta name="description" content="AccessProof runs entirely in your browser. No account, no upload, no analytics.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="top"><div class="wrap"><a class="logo" href="index.html"><span class="mark">A</span> AccessProof</a>
+<div class="navlinks"><a href="index.html">Home</a><a href="index.html#pricing">Pricing</a><a href="demo.html">Live demo</a></div></div></nav>
+
+<section>
+  <div class="wrap narrow">
+    <h2>Privacy, in plain words</h2>
+    <p class="sub">AccessProof is a browser extension. It has no server, no account system, and no analytics. This page describes exactly what that means.</p>
+
+    <h3>What the extension stores</h3>
+    <p>Scans, findings, notes, your branding details and your licence status are stored in your own browser profile using Chrome's local storage. They stay on the machine you used. If you clear your browser data, they are deleted — export a project backup first if you need to keep it.</p>
+
+    <h3>What leaves your browser</h3>
+    <p>Nothing, during a scan. The accessibility engine (axe-core) is bundled inside the extension, so pages are analysed locally and no page content, URL, or result is transmitted anywhere. There is no telemetry and no error reporting service.</p>
+    <p>The one exception is licence activation: when you click <em>Activate</em>, the key you typed and the product ID are sent to Gumroad's licence API (<code>api.gumroad.com</code>) to confirm the purchase. Nothing else from your projects is included.</p>
+
+    <h3>What the sites you scan see</h3>
+    <p>Nothing different from a normal page view. AccessProof reads the page you have open, with your existing session, only when you click the toolbar icon and press <em>Scan</em>. It does not submit forms, click links, or navigate on its own.</p>
+
+    <h3>This website</h3>
+    <p>This site is a static page. It sets no cookies and runs no analytics or advertising scripts. If you buy through Gumroad, that checkout is governed by Gumroad's own privacy policy and payment terms.</p>
+
+    <h3>Contact</h3>
+    <p>Questions about data, refunds or the licence: reply to your Gumroad receipt, or use the contact link on the <a href="https://senator54.gumroad.com/l/accessproof">AccessProof Pro page on Gumroad</a>.</p>
+
+    <p class="fine" style="margin-top:28px">Last updated 7 December 2026.</p>
+  </div>
+</section>
+
+<footer class="site"><div class="wrap"><div>© 2026 AccessProof</div><div>axe-core is © Deque Systems, MPL-2.0.</div></div></footer>
+</body>
+</html>

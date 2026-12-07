@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AccessProof — live scan on a deliberately broken page</title>
+<meta name="description" content="Run a real axe-core accessibility scan on a sample store page and see the AccessProof client report it produces.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="lib/report.css">
+<style>
+  /* the deliberately flawed demo storefront */
+  #demoSite { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .ds-head { display: flex; align-items: center; gap: 18px; padding: 14px 18px; border-bottom: 1px solid #eef1f5; }
+  .ds-head .nav { display: flex; gap: 14px; font-size: 14px; }
+  .ds-head .nav a { color: #334155; text-decoration: none; }
+  .ds-search { margin-left: auto; border: 1px solid #dfe4ea; border-radius: 6px; padding: 6px 8px; width: 150px; }
+  .ds-hero { padding: 34px 22px; background: linear-gradient(180deg,#f7f9fb,#ffffff); }
+  .ds-hero h1 { font-family: var(--serif); font-size: 34px; margin: 0 0 8px; }
+  .ds-hero p { color: #9aa5b1; margin: 0 0 14px; font-size: 15px; }
+  .ds-cta { background: #111827; color: #fff; border: 0; border-radius: 6px; padding: 9px 14px; font-size: 13px; }
+  .ds-cta.outline { background: #fff; color: #111827; border: 1px solid #dfe4ea; }
+  .ds-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; padding: 22px; }
+  .ds-card img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; display: block; }
+  .ds-card h3 { font-size: 15px; margin: 8px 0 2px; }
+  .ds-card .price { color: #6b7684; font-size: 13px; margin: 0 0 8px; }
+  .ds-card button { font-size: 11px; padding: 3px 7px; border: 1px solid #dfe4ea; background: #fff; border-radius: 4px; }
+  .ds-foot { border-top: 1px solid #eef1f5; padding: 14px 22px; font-size: 13px; color: #6b7684; display: flex; gap: 14px; }
+  .ds-foot a { color: #6b7684; }
+  .demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 18px 0 14px; }
+  .demo-panel { margin-top: 18px; }
+  .demo-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+  .chip { font-size: 12.5px; font-weight: 650; padding: 5px 10px; border-radius: 999px; background: #eef2f7; color: #334155; }
+  .chip.critical { background: #fee4e2; color: #912018; }
+  .chip.serious { background: #fef0c7; color: #7a4a00; }
+  .chip.moderate { background: #fdf3d8; color: #6b4a00; }
+  .chip.minor { background: #eef2f7; color: #334155; }
+  .demo-list { margin: 14px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14.5px; }
+  .demo-list li { margin-bottom: 6px; }
+  .reveal { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 18px; }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html"><span class="mark">A</span> AccessProof</a>
+    <div class="navlinks">
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#report">The report</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a class="btn small" href="https://senator54.gumroad.com/l/accessproof" data-checkout>Get AccessProof</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" style="padding:52px 0 26px">
+  <div class="wrap">
+    <div class="eyebrow">Live demo</div>
+    <h1 style="font-size:42px">A real scan, on a page built to fail.</h1>
+    <p class="lede">Below is a small storefront with the mistakes that show up in almost every audit: images with no alt text, an unlabelled search box, grey text on white, 11-pixel buttons. Run the same axe-core engine the extension uses, then generate the client report from the result.</p>
+    <div class="demo-bar">
+      <div class="ctarow">
+        <button class="btn" id="scanBtn">Run the scan</button>
+        <button class="btn ghost" id="reportBtn" disabled>Generate the client report</button>
+      </div>
+      <span class="fine" id="scanState">Nothing scanned yet.</span>
+    </div>
+    <div class="demo-chips" id="chips"></div>
+    <ul class="demo-list" id="topFindings"></ul>
+  </div>
+</header>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div id="demoSite">
+      <div class="ds-head">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28'%3E%3Crect width='120' height='28' rx='4' fill='%23111827'/%3E%3Ctext x='10' y='19' font-family='Georgia' font-size='14' fill='white'%3ENorthwind%3C/text%3E%3C/svg%3E" width="120" height="28">
+        <div class="nav">
+          <a href="#demoSite">Shop</a>
+          <a href="#demoSite">Journal</a>
+          <a href="#demoSite">Stockists</a>
+        </div>
+        <input class="ds-search" type="text" placeholder="Search products">
+        <a href="#demoSite"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%23e2e8f0'/%3E%3C/svg%3E" width="20" height="20"></a>
+      </div>
+
+      <div class="ds-hero">
+        <h1>Winter goods, made slowly</h1>
+        <p>Wool, brass and stoneware from eleven small workshops. Free delivery over £60.</p>
+        <button class="ds-cta">Shop the collection</button>
+        <button class="ds-cta outline">Read the journal</button>
+      </div>
+
+      <div class="ds-grid">
+        <div class="ds-card">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='%23d8dfe6'/%3E%3C/svg%3E">
+          <h3>Lambswool throw</h3>
+          <p class="price">£84</p>
+          <button>Add</button>
+        </div>
+        <div class="ds-card">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='%23e6e0d8'/%3E%3C/svg%3E">
+          <h3>Stoneware jug</h3>
+          <p class="price">£38</p>
+          <button>Add</button>
+        </div>
+        <div class="ds-card">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='%23dfe6df'/%3E%3C/svg%3E">
+          <h3>Brass candle snuffer</h3>
+          <p class="price">£22</p>
+          <button>Add</button>
+        </div>
+      </div>
+
+      <div class="ds-foot">
+        <span>Northwind Goods, est. 2014</span>
+        <a href="#demoSite">Click here</a>
+        <a href="#demoSite">Click here</a>
+        <a href="#demoSite">Terms</a>
+      </div>
+    </div>
+    <p class="fine" style="margin-top:10px">Fictional store. The flaws are deliberate; nothing on this page is a real business.</p>
+
+    <div class="reveal" id="reportWrap" hidden>
+      <h2 style="font-size:26px">The report this scan produces</h2>
+      <p class="sub">Generated in this tab from the scan above, with the same code the extension runs. Client and brand names are made up.</p>
+      <div id="demoReport" class="report-preview" style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <div>© 2026 AccessProof · <a href="privacy.html">Privacy</a></div>
+    <div>axe-core is © Deque Systems, MPL-2.0. Independent tool, not affiliated with Deque or W3C.</div>
+  </div>
+</footer>
+
+<script src="lib/axe.min.js"></script>
+<script src="lib/rules.js"></script>
+<script src="lib/audit.js"></script>
+<script>
+(function () {
+  var scanBtn = document.getElementById('scanBtn');
+  var reportBtn = document.getElementById('reportBtn');
+  var state = document.getElementById('scanState');
+  var page = null;
+
+  function chips(counts) {
+    var order = [['critical','Critical'],['serious','Serious'],['moderate','Moderate'],['minor','Minor']];
+    return order.map(function (pair) {
+      var n = counts[pair[0]] || 0;
+      return '<span class="chip ' + (n ? pair[0] : '') + '">' + n + ' ' + pair[1] + '</span>';
+    }).join('');
+  }
+
+  scanBtn.addEventListener('click', function () {
+    scanBtn.disabled = true;
+    state.textContent = 'Running axe-core…';
+    window.axe.run(document.getElementById('demoSite'), { resultTypes: ['violations'] }).then(function (raw) {
+      page = window.AccessProof.ingestPage(raw, {
+        title: 'Northwind Goods — home', url: 'northwind-goods.example/'
+      });
+      var rows = page.violations.slice().sort(function (a, b) {
+        return ['critical','serious','moderate','minor','unknown'].indexOf(a.impact) - ['critical','serious','moderate','minor','unknown'].indexOf(b.impact);
+      });
+      document.getElementById('chips').innerHTML = chips(page.counts);
+      document.getElementById('topFindings').innerHTML = rows.slice(0, 5).map(function (v) {
+        return '<li><strong>' + v.help + '</strong> — ' + v.nodes.length + ' element' + (v.nodes.length === 1 ? '' : 's') + ' (' + v.impact + ')</li>';
+      }).join('');
+      state.textContent = rows.length + ' rules failed · ' + page.nodeTotal + ' elements flagged · axe-core ' + (raw.testEngine ? raw.testEngine.version : '');
+      reportBtn.disabled = false;
+      scanBtn.textContent = 'Re-scan';
+      scanBtn.disabled = false;
+    }).catch(function (err) {
+      state.textContent = 'Scan failed: ' + err.message;
+      scanBtn.disabled = false;
+    });
+  });
+
+  reportBtn.addEventListener('click', function () {
+    if (!page) return;
+    var prj = window.AccessProof.newProject('Northwind Goods — home');
+    prj.client = 'Northwind Goods';
+    prj.standard = 'WCAG 2.2 AA';
+    prj.notes = 'Home page only. Cart and checkout were behind a test account and are not in scope.';
+    prj.brand = { agency: 'Your studio here', contact: '', email: '', website: '', logo: '' };
+    prj.issues = {
+      'image-alt': { status: 'fixed', note: 'Alt text written for the three product images on the second pass.' }
+    };
+    window.AccessProof.addPage(prj, page);
+    document.getElementById('demoReport').innerHTML = window.AccessProof.buildReport(prj, { watermark: false });
+    var wrap = document.getElementById('reportWrap');
+    wrap.hidden = false;
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+})();
+</script>
+<script>
+  var CHECKOUT_URL = 'https://senator54.gumroad.com/l/accessproof';
+  document.querySelectorAll('[data-checkout]').forEach(function (a) { a.href = CHECKOUT_URL; });
+</script>
+</body>
+</html>
