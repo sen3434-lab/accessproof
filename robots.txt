@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sen3434-lab.github.io/accessproof/sitemap.xml
+Sitemap: https://accessproof.ozfortune.site/sitemap.xml
